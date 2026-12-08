@@ -1,0 +1,21 @@
+{% if emprestimos %}
+<div class="rolagem">
+<table>
+  <thead><tr><th>Equipamento</th><th>Responsável</th><th>Empréstimo</th><th>Devolução prevista</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for e in emprestimos %}
+    <tr>
+      <td>{{ e.equipamento.nome }}</td>
+      <td>{{ e.responsavel }}</td>
+      <td>{{ e.data_emprestimo|date:"d/m/Y" }}</td>
+      <td>{{ e.devolucao_prevista|date:"d/m/Y" }}</td>
+      <td><span class="selo {{ e.status }}">{{ e.get_status_display }}</span>{% if e.esta_atrasado %} <span class="selo atrasado">Atrasado</span>{% endif %}</td>
+      <td><a href="{% url 'detalhe' e.pk %}">Detalhes</a></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p class="vazio">Nenhum empréstimo encontrado.</p>
+{% endif %}

@@ -1,0 +1,15 @@
+{% extends "emprestimos/base.html" %}
+{% block titulo %}Início{% endblock %}
+{% block conteudo %}
+<h2>Painel</h2>
+<section class="cards">
+  <article class="card"><span class="numero">{{ total }}</span><span>Total de empréstimos</span></article>
+  {% for s in por_status %}
+    <article class="card"><span class="numero">{{ s.total }}</span><span>{{ s.rotulo }}</span></article>
+  {% endfor %}
+  <article class="card alerta"><span class="numero">{{ atrasados }}</span><span>Atrasados</span></article>
+</section>
+<h3>Últimos empréstimos</h3>
+{% include "emprestimos/_tabela.html" with emprestimos=recentes %}
+<p><a class="botao" href="{% url 'criar' %}">Novo empréstimo</a> <a href="{% url 'lista' %}">Ver todos</a></p>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "emprestimos/base.html" %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block conteudo %}
+<h2>{{ titulo }}</h2>
+<form method="post" class="formulario" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<ul class="erros">{% for er in form.non_field_errors %}<li>{{ er }}</li>{% endfor %}</ul>{% endif %}
+  {% for campo in form %}
+    <div class="campo">
+      <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+      {{ campo }}
+      {% if campo.errors %}<ul class="erros">{% for er in campo.errors %}<li>{{ er }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+  {% endfor %}
+  <button type="submit">Salvar</button>
+  <a href="javascript:history.back()">Cancelar</a>
+</form>
+{% endblock %}

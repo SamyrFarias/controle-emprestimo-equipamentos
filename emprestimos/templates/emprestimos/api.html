@@ -1,0 +1,97 @@
+{% extends "emprestimos/base.html" %}
+{% block titulo %}Painel API{% endblock %}
+{% block conteudo %}
+<h2>Painel (consome a API com fetch)</h2>
+<meta name="csrf-token" content="{{ csrf_token }}">
+
+<section>
+  <label>Filtrar por status
+    <select id="filtro">
+      <option value="">Todos</option>
+      {% for v, r in status_choices %}<option value="{{ v }}">{{ r }}</option>{% endfor %}
+    </select>
+  </label>
+  <p id="estado" role="status"></p>
+  <div class="rolagem"><table>
+    <thead><tr><th>Equipamento</th><th>Responsável</th><th>Empréstimo</th><th>Devolução prevista</th><th>Status</th></tr></thead>
+    <tbody id="corpo"></tbody>
+  </table></div>
+</section>
+
+<section>
+  <h3>Cadastrar via API (POST com fetch)</h3>
+  <form id="form-api" class="formulario">
+    <div class="campo"><label>Equipamento
+      <select name="equipamento">{% for eq in equipamentos %}<option value="{{ eq.pk }}">{{ eq.nome }}</option>{% endfor %}</select></label></div>
+    <div class="campo"><label>Responsável <input name="responsavel"></label></div>
+    <div class="campo"><label>Data do empréstimo <input type="date" name="data_emprestimo"></label></div>
+    <div class="campo"><label>Devolução prevista <input type="date" name="devolucao_prevista"></label></div>
+    <div class="campo"><label>Observações <textarea name="observacoes" rows="2"></textarea></label></div>
+    <button type="submit">Cadastrar</button>
+  </form>
+  <ul id="erros-api" class="erros"></ul>
+</section>
+
+<script>
+const csrf = document.querySelector('meta[name="csrf-token"]').content;
+const corpo = document.getElementById("corpo");
+const estado = document.getElementById("estado");
+const filtro = document.getElementById("filtro");
+
+function linha(item) {
+  const tr = document.createElement("tr");
+  [item.equipamento, item.responsavel, item.data_emprestimo.split("-").reverse().join("/"),
+   item.devolucao_prevista.split("-").reverse().join("/"), item.status_rotulo].forEach(txt => {
+    const td = document.createElement("td");
+    td.textContent = txt;   // textContent evita injeção de HTML
+    tr.appendChild(td);
+  });
+  return tr;
+}
+
+async function carregar() {
+  estado.textContent = "Carregando...";
+  corpo.replaceChildren();
+  try {
+    const url = "/api/emprestimos/" + (filtro.value ? "?status=" + encodeURIComponent(filtro.value) : "");
+    const resposta = await fetch(url);
+    if (!resposta.ok) throw new Error("Erro " + resposta.status);
+    const dados = await resposta.json();
+    dados.forEach(i => corpo.appendChild(linha(i)));
+    estado.textContent = dados.length ? dados.length + " registro(s)." : "Nenhum registro encontrado.";
+  } catch (erro) {
+    estado.textContent = "Não foi possível carregar os dados. Tente novamente.";
+  }
+}
+
+filtro.addEventListener("change", carregar);
+
+document.getElementById("form-api").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const lista = document.getElementById("erros-api");
+  lista.replaceChildren();
+  const dados = Object.fromEntries(new FormData(ev.target));
+  try {
+    const resposta = await fetch("/api/emprestimos/criar/", {
+      method: "POST",
+      headers: {"Content-Type": "application/json", "X-CSRFToken": csrf},
+      body: JSON.stringify(dados),
+    });
+    const corpoResp = await resposta.json();
+    if (!resposta.ok) {
+      const erros = corpoResp.erros || {erro: [corpoResp.erro || "Falha ao cadastrar."]};
+      Object.entries(erros).forEach(([campo, msgs]) => msgs.forEach(m => {
+        const li = document.createElement("li"); li.textContent = campo + ": " + m; lista.appendChild(li);
+      }));
+      return;
+    }
+    ev.target.reset();
+    carregar();
+  } catch (erro) {
+    const li = document.createElement("li"); li.textContent = "Erro de rede."; lista.appendChild(li);
+  }
+});
+
+carregar();
+</script>
+{% endblock %}

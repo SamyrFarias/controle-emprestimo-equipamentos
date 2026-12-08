@@ -1,0 +1,12 @@
+{% extends "emprestimos/base.html" %}
+{% block titulo %}Equipamentos{% endblock %}
+{% block conteudo %}
+<h2>Equipamentos</h2>
+<p><a class="botao" href="{% url 'equipamento_criar' %}">Novo equipamento</a></p>
+{% if equipamentos %}
+<div class="rolagem"><table>
+  <thead><tr><th>Nome</th><th>Patrimônio</th><th>Descrição</th></tr></thead>
+  <tbody>{% for eq in equipamentos %}<tr><td>{{ eq.nome }}</td><td>{{ eq.patrimonio }}</td><td>{{ eq.descricao|default:"-" }}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% else %}<p class="vazio">Nenhum equipamento cadastrado.</p>{% endif %}
+{% endblock %}

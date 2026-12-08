@@ -1,0 +1,11 @@
+{% extends "emprestimos/base.html" %}
+{% block titulo %}Excluir{% endblock %}
+{% block conteudo %}
+<h2>Excluir empréstimo</h2>
+<p>Tem certeza que deseja excluir o empréstimo de <strong>{{ e.equipamento.nome }}</strong> para <strong>{{ e.responsavel }}</strong>? Esta ação não pode ser desfeita.</p>
+<form method="post" class="inline">
+  {% csrf_token %}
+  <button type="submit" class="perigo">Sim, excluir</button>
+  <a href="{% url 'detalhe' e.pk %}">Cancelar</a>
+</form>
+{% endblock %}

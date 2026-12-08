@@ -1,0 +1,30 @@
+{% extends "emprestimos/base.html" %}
+{% block titulo %}Detalhes{% endblock %}
+{% block conteudo %}
+<h2>{{ e.equipamento.nome }}</h2>
+<dl class="detalhes">
+  <dt>Patrimônio</dt><dd>{{ e.equipamento.patrimonio }}</dd>
+  <dt>Responsável</dt><dd>{{ e.responsavel }}</dd>
+  <dt>Data do empréstimo</dt><dd>{{ e.data_emprestimo|date:"d/m/Y" }}</dd>
+  <dt>Devolução prevista</dt><dd>{{ e.devolucao_prevista|date:"d/m/Y" }}</dd>
+  <dt>Devolvido em</dt><dd>{{ e.data_devolucao|date:"d/m/Y"|default:"-" }}</dd>
+  <dt>Status</dt><dd><span class="selo {{ e.status }}">{{ e.get_status_display }}</span>{% if e.esta_atrasado %} <span class="selo atrasado">Atrasado</span>{% endif %}</dd>
+  <dt>Observações</dt><dd>{{ e.observacoes|default:"-"|linebreaksbr }}</dd>
+</dl>
+
+{% if e.status != "devolvido" %}
+<form method="post" action="{% url 'mudar_status' e.pk %}" class="inline">
+  {% csrf_token %}
+  <label>Alterar status
+    <select name="status">
+      {% for v, r in status_choices %}<option value="{{ v }}" {% if v == e.status %}selected{% endif %}>{{ r }}</option>{% endfor %}
+    </select>
+  </label>
+  <button type="submit">Salvar status</button>
+</form>
+<p><a class="botao" href="{% url 'editar' e.pk %}">Editar</a></p>
+{% else %}
+<p class="vazio">Este empréstimo foi devolvido e não pode mais ser editado.</p>
+{% endif %}
+<p><a class="botao perigo" href="{% url 'excluir' e.pk %}">Excluir</a> <a href="{% url 'lista' %}">Voltar à lista</a></p>
+{% endblock %}
