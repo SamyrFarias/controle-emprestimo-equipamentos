@@ -107,8 +107,8 @@ No cadastro pela API, mantive a proteção CSRF do Django. A página envia o tok
 Clone o repositório e entre na pasta do projeto:
 
 ```bash
-git clone https://github.com/SamyrFarias/NOME-DO-REPOSITORIO.git
-cd NOME-DO-REPOSITORIO
+git clone https://github.com/SamyrFarias/controle-emprestimo-equipamentos.git
+cd controle-emprestimo-equipamentos
 ```
 
 Crie e ative um ambiente virtual:
@@ -222,8 +222,14 @@ O sistema atende às funcionalidades propostas, mas ainda existem pontos que pod
 
 Essas melhorias podem tornar o controle mais completo e adequado ao uso em um laboratório ou almoxarifado.
 
-## Uso de ferramentas de IA
+## Uso de IA
 
-Durante o desenvolvimento, utilizei ferramentas de IA como apoio em tarefas de interface, organização do painel e revisão. As decisões sobre a implementação e a validação do funcionamento do projeto devem ser compreendidas a partir do código e dos testes realizados.
+Durante o desenvolvimento do projeto, utilizei o Claude (Anthropic) como ferramenta de apoio.
 
-Os registros específicos de ferramenta, data, solicitação e arquivos em que houve utilização devem ser mantidos de acordo com o histórico real de uso, conforme as orientações da disciplina.
+| Data | Ferramenta | Finalidade | Onde foi utilizado |
+
+| 07/12/2026 | Claude | Sugestões de melhorias de layout e usabilidade da listagem de empréstimos. | `base.html`, templates de listagem e `static/css/estilo.css` |
+| 07/12/2026 | Claude | Apoio na organização do painel inicial e dos indicadores. | Página inicial e painel da API (`/api/pagina/`) |
+| 08/12/2026 | Claude | Revisão do projeto antes da entrega. | README, estrutura de arquivos e configuração do projeto |
+
+A ferramenta foi utilizada como apoio durante o desenvolvimento e a revisão. A implementação e a validação do funcionamento devem ser compreendidas a partir do código e dos testes realizados.
